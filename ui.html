@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    h1 {
+      font-size: 16px;
+      margin-bottom: 16px;
+      color: #333;
+    }
+    .section {
+      background: white;
+      padding: 16px;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      box-sizing: border-box;
+      background-color: white;
+      cursor: pointer;
+    }
+    .counter {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .counter-button {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background-color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .counter-button:hover {
+      background-color: #f0f0f0;
+      border-color: #bbb;
+    }
+    .counter-button:active {
+      background-color: #e0e0e0;
+    }
+    .counter-display {
+      flex: 1;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 600;
+      color: #5A27F4;
+    }
+    .color-swatch-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    #colorSwatch {
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+    #colorValue {
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      font-family: monospace;
+    }
+    .color-options-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .color-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background-color: white;
+    }
+    .color-option:hover {
+      border-color: #5A27F4;
+      background-color: #f5f8ff;
+    }
+    .color-option.selected {
+      border-color: #5A27F4;
+      background-color: #e8f1ff;
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+    }
+    .color-option input[type="radio"] {
+      display: none;
+    }
+    .color-swatches {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .small-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 2px;
+      border: 1px solid #ddd;
+    }
+    .dimension-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .dimension-item:last-child {
+      border-bottom: none;
+    }
+    .label-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+    }
+    .value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #5A27F4;
+    }
+    .unit {
+      font-size: 11px;
+      color: #999;
+      margin-left: 4px;
+    }
+    .message {
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .message.error {
+      background-color: #FFE5E5;
+      color: #C00;
+    }
+    .message.info {
+      background-color: #E5F5FF;
+      color: #5A27F4;
+    }
+    .button-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    #generate {
+      background-color: #5A27F4;
+      color: white;
+    }
+    #generate:hover {
+      background-color: #0052CC;
+    }
+    #refresh {
+      background-color: #f0f0f0;
+      color: #333;
+    }
+    #refresh:hover {
+      background-color: #e0e0e0;
+    }
+    #cancel {
+      background-color: #f0f0f0;
+      color: #333;
+    }
+    #cancel:hover {
+      background-color: #e0e0e0;
+    }
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    #opacityDensity {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(to right, #ddd 0%, #5A27F4 100%);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    #opacityDensity::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #5A27F4;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0, 102, 255, 0.3);
+    }
+    #opacityDensity::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #5A27F4;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 4px rgba(0, 102, 255, 0.3);
+    }
+    .density-value {
+      min-width: 40px;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 600;
+      color: #5A27F4;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <h1>UM Grid Generator</h1>
+
+  <div id="message" class="message info" style="display:none;"></div>
+
+  <div id="resultsSection" class="section">
+    <label>Shape Dimensions</label>
+    <div class="dimension-item">
+      <span class="label-text">Shape Width</span>
+      <span><span id="shapeWidth" class="value">0</span><span class="unit">px</span></span>
+    </div>
+    <div class="dimension-item">
+      <span class="label-text">Shape Height</span>
+      <span><span id="shapeHeight" class="value">0</span><span class="unit">px</span></span>
+    </div>
+    <div class="dimension-item">
+      <span class="label-text">Columns</span>
+      <span><span id="cols" class="value">0</span></span>
+    </div>
+    <div class="dimension-item">
+      <span class="label-text">Rows</span>
+      <span><span id="rows" class="value">0</span></span>
+    </div>
+    <div class="dimension-item">
+      <span class="label-text">Total Cells</span>
+      <span><span id="totalCells" class="value">0</span></span>
+    </div>
+  </div>
+
+  <div class="section">
+    <label>Cell Size</label>
+    <select id="cellSize">
+      <option value="5">5px</option>
+      <option value="10">10px</option>
+      <option value="20" selected>20px</option>
+      <option value="50">50px</option>
+      <option value="100">100px</option>
+    </select>
+  </div>
+
+  <div class="section">
+    <label>Grid Density</label>
+    <div class="slider-container">
+      <input id="opacityDensity" type="range" min="0" max="100" value="50">
+      <span class="density-value"><span id="opacityDensityValue">50</span>%</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <label>Number of Colors</label>
+    <div class="counter">
+      <button id="colorMinus" class="counter-button">−</button>
+      <div class="counter-display"><span id="colorDisplay">1</span></div>
+      <button id="colorPlus" class="counter-button">+</button>
+    </div>
+  </div>
+
+  <div id="colorSetSection" class="section">
+    <label>Color Set</label>
+    <div id="colorSetOptions" class="color-options-grid"></div>
+  </div>
+
+  <div id="colorSection" class="section">
+    <label>Shape Fill Color</label>
+    <div class="color-swatch-container">
+      <div id="colorSwatch"></div>
+      <span id="colorValue">-</span>
+    </div>
+    <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #eee;">
+      <label style="font-size: 11px; margin-bottom: 8px; display: block;">Desaturated (0% Saturation)</label>
+      <div class="color-swatch-container">
+        <div id="desaturatedSwatch"></div>
+        <span id="desaturatedValue">-</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="button-group">
+    <button id="generate">Generate</button>
+    <button id="refresh">Refresh</button>
+    <button id="cancel">Close</button>
+  </div>
+
+  <script>
+    const messageEl = document.getElementById('message');
+    const resultsSection = document.getElementById('resultsSection');
+    const colorSetSection = document.getElementById('colorSetSection');
+    let currentBrightness = null;
+    let colorSetsData = {};
+
+    // Define color sets based on brightness
+    const colorSets = {
+      bright: ['#5A27F4', '#f85921', '#DDfe5f'],
+      dark: ['#5A27F4', '#D5B6FD', '#DDFE5F', '#F85921']
+    };
+
+    function generateColorPermutations(colors, count) {
+      if (count === 1) {
+        return colors.map(c => [c]);
+      } else if (count === 2) {
+        const permutations = [];
+        for (let i = 0; i < colors.length; i++) {
+          for (let j = i + 1; j < colors.length; j++) {
+            permutations.push([colors[i], colors[j]]);
+          }
+        }
+        return permutations;
+      } else if (count === 3) {
+        return [colors];
+      }
+      return [];
+    }
+
+    function displayColorSetOptions(brightness, colorCount) {
+      colorSetSection.style.display = 'none';
+      
+      let colors;
+      if (brightness >= 0.5) {
+        colors = colorSets.bright;
+      } else {
+        colors = colorSets.dark;
+      }
+      
+      const permutations = generateColorPermutations(colors, colorCount);
+      colorSetsData = permutations;
+
+      const optionsHTML = permutations.map((perm, idx) => {
+        const swatchesHTML = perm.map(color => 
+          `<div class="small-swatch" style="background-color: ${color};"></div>`
+        ).join('');
+        
+        return `
+          <div class="color-option ${idx === 0 ? 'selected' : ''}" data-color-idx="${idx}">
+            <div class="color-swatches">${swatchesHTML}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('colorSetOptions').innerHTML = optionsHTML;
+      colorSetSection.style.display = 'block';
+      
+      // Add click handlers to color option buttons
+      document.querySelectorAll('.color-option').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.color-option').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        };
+      });
+    }
+
+    function showMessage(text, type = 'info') {
+      messageEl.textContent = text;
+      messageEl.className = `message ${type}`;
+      messageEl.style.display = 'block';
+      if (type === 'success') {
+        setTimeout(() => {
+          messageEl.style.display = 'none';
+        }, 3000);
+      }
+    }
+
+    function displayResults(width, height, cellSize, cols, rows, totalCells, fillColor, desaturatedColor, brightness) {
+      document.getElementById('shapeWidth').textContent = width;
+      document.getElementById('shapeHeight').textContent = height;
+      document.getElementById('cols').textContent = cols;
+      document.getElementById('rows').textContent = rows;
+      document.getElementById('totalCells').textContent = totalCells;
+      
+      // Check for cell size warnings
+      const maxGridDimension = Math.max(cols, rows);
+      if (maxGridDimension > 200) {
+        showMessage('The cells are looking very small', 'info');
+      } else if (maxGridDimension < 5) {
+        showMessage('The cells are looking mighty fat "lol"', 'info');
+      }
+      
+      currentBrightness = brightness;
+      
+      if (fillColor) {
+        const colorSwatch = document.getElementById('colorSwatch');
+        colorSwatch.style.backgroundColor = fillColor;
+        document.getElementById('colorValue').textContent = fillColor;
+        
+        if (desaturatedColor) {
+          const desatSwatch = document.getElementById('desaturatedSwatch');
+          desatSwatch.style.backgroundColor = desaturatedColor;
+          document.getElementById('desaturatedValue').textContent = desaturatedColor;
+        }
+        
+        document.getElementById('colorSection').style.display = 'block';
+        
+        // Update color set options based on brightness and color count
+        const colorCount = parseInt(document.getElementById('colorDisplay').textContent, 10);
+        displayColorSetOptions(brightness, colorCount);
+      }
+      
+      resultsSection.style.display = 'block';
+      messageEl.style.display = 'none';
+    }
+
+    function calculateGrid() {
+      const cellSize = parseInt(document.getElementById('cellSize').value, 10);
+      
+      if (cellSize < 1 || cellSize > 500) {
+        showMessage('Cell size must be between 1 and 500 pixels', 'error');
+        return;
+      }
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'get-dimensions',
+          cellSize: cellSize
+        }
+      }, '*');
+    }
+
+    document.getElementById('cellSize').addEventListener('input', calculateGrid);
+
+    document.getElementById('colorMinus').onclick = () => {
+      const current = parseInt(document.getElementById('colorDisplay').textContent, 10);
+      if (current > 1) {
+        document.getElementById('colorDisplay').textContent = current - 1;
+        if (currentBrightness !== null) {
+          displayColorSetOptions(currentBrightness, current - 1);
+        }
+      }
+    };
+
+    document.getElementById('colorPlus').onclick = () => {
+      const current = parseInt(document.getElementById('colorDisplay').textContent, 10);
+      if (current < 3) {
+        document.getElementById('colorDisplay').textContent = current + 1;
+        if (currentBrightness !== null) {
+          displayColorSetOptions(currentBrightness, current + 1);
+        }
+      }
+    };
+
+    document.getElementById('generate').onclick = () => {
+      const cellSize = parseInt(document.getElementById('cellSize').value, 10);
+      const cols = parseInt(document.getElementById('cols').textContent, 10);
+      const rows = parseInt(document.getElementById('rows').textContent, 10);
+      const colorCount = parseInt(document.getElementById('colorDisplay').textContent, 10);
+      const opacityDensity = parseInt(document.getElementById('opacityDensity').value, 10);
+      const selectedColorBtn = document.querySelector('.color-option.selected');
+      const selectedSetIdx = selectedColorBtn ? parseInt(selectedColorBtn.dataset.colorIdx, 10) : 0;
+      const selectedColors = colorSetsData[selectedSetIdx] || [];
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'generate-grid',
+          cellSize: cellSize,
+          cols: cols,
+          rows: rows,
+          colorCount: colorCount,
+          colors: selectedColors,
+          opacityDensity: opacityDensity
+        }
+      }, '*');
+    };
+
+    document.getElementById('refresh').onclick = calculateGrid;
+
+    document.getElementById('cancel').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
+    };
+
+    // Real-time opacity density slider update
+    document.getElementById('opacityDensity').addEventListener('input', (e) => {
+      document.getElementById('opacityDensityValue').textContent = e.target.value;
+    });
+
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      
+      if (msg.type === 'error') {
+        showMessage(msg.message, 'error');
+        resultsSection.style.display = 'none';
+      } else if (msg.type === 'dimensions') {
+        displayResults(msg.width, msg.height, msg.cellSize, msg.cols, msg.rows, msg.totalCells, msg.fillColor, msg.desaturatedColor, msg.brightness);
+      } else if (msg.type === 'success') {
+        showMessage(msg.message, 'success');
+      } else if (msg.type === 'request-calculation') {
+        calculateGrid();
+      }
+    };
+
+    // Initial load
+    calculateGrid();
+  </script>
+</body>
+</html>
