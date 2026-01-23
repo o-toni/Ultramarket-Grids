@@ -204,13 +204,6 @@
     #generate:hover {
       background-color: #0052CC;
     }
-    #refresh {
-      background-color: #f0f0f0;
-      color: #333;
-    }
-    #refresh:hover {
-      background-color: #e0e0e0;
-    }
     #cancel {
       background-color: #f0f0f0;
       color: #333;
@@ -340,7 +333,6 @@
 
   <div class="button-group">
     <button id="generate">Generate</button>
-    <button id="refresh">Refresh</button>
     <button id="cancel">Close</button>
   </div>
 
@@ -531,8 +523,6 @@
         }
       }, '*');
     };
-
-    document.getElementById('refresh').onclick = calculateGrid;
 
     document.getElementById('cancel').onclick = () => {
       parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
