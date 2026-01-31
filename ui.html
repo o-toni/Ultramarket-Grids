@@ -204,13 +204,6 @@
     #generate:hover {
       background-color: #0052CC;
     }
-    #refresh {
-      background-color: #f0f0f0;
-      color: #333;
-    }
-    #refresh:hover {
-      background-color: #e0e0e0;
-    }
     #cancel {
       background-color: #f0f0f0;
       color: #333;
@@ -340,7 +333,6 @@
 
   <div class="button-group">
     <button id="generate">Generate</button>
-    <button id="refresh">Refresh</button>
     <button id="cancel">Close</button>
   </div>
 
@@ -350,6 +342,10 @@
     const colorSetSection = document.getElementById('colorSetSection');
     let currentBrightness = null;
     let colorSetsData = {};
+    let lastDimensions = null;
+    let regenTimer = null;
+    const STORAGE_KEY = 'um-grid-settings';
+    let sessionSettings = {};
 
     // Define color sets based on brightness
     const colorSets = {
@@ -397,13 +393,18 @@
       const permutations = generateColorPermutations(colors, colorCount);
       colorSetsData = permutations;
 
+      const saved = loadSettings();
+      const preferredIndex = saved && Number.isInteger(saved.selectedColorSetIdx)
+        ? Math.min(saved.selectedColorSetIdx, permutations.length - 1)
+        : 0;
+
       const optionsHTML = permutations.map((perm, idx) => {
         const swatchesHTML = perm.map(color => 
           `<div class="small-swatch" style="background-color: ${color};"></div>`
         ).join('');
         
         return `
-          <div class="color-option ${idx === 0 ? 'selected' : ''}" data-color-idx="${idx}">
+          <div class="color-option ${idx === preferredIndex ? 'selected' : ''}" data-color-idx="${idx}">
             <div class="color-swatches">${swatchesHTML}</div>
           </div>
         `;
@@ -417,8 +418,33 @@
         btn.onclick = () => {
           document.querySelectorAll('.color-option').forEach(b => b.classList.remove('selected'));
           btn.classList.add('selected');
+          saveSettings({ selectedColorSetIdx: parseInt(btn.dataset.colorIdx, 10) });
+          scheduleRegenerate();
         };
       });
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return JSON.parse(raw);
+        }
+      } catch (e) {
+        // ignore storage errors
+      }
+      return Object.keys(sessionSettings).length > 0 ? sessionSettings : null;
+    }
+
+    function saveSettings(partial) {
+      const existing = loadSettings() || {};
+      const next = { ...existing, ...partial };
+      sessionSettings = next;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch (e) {
+        // ignore storage errors
+      }
     }
 
     function showMessage(text, type = 'info') {
@@ -438,6 +464,7 @@
       document.getElementById('cols').textContent = cols;
       document.getElementById('rows').textContent = rows;
       document.getElementById('totalCells').textContent = totalCells;
+      lastDimensions = { width, height, cellSize, cols, rows, totalCells };
       
       // Check for cell size warnings
       const maxGridDimension = Math.max(cols, rows);
@@ -471,45 +498,19 @@
       messageEl.style.display = 'none';
     }
 
-    function calculateGrid() {
-      const cellSize = parseInt(document.getElementById('cellSize').value, 10);
-      
-      if (cellSize < 1 || cellSize > 500) {
-        showMessage('Cell size must be between 1 and 500 pixels', 'error');
+    function scheduleRegenerate() {
+      if (!lastDimensions || lastDimensions.cols <= 0 || lastDimensions.rows <= 0) {
         return;
       }
-
-      parent.postMessage({
-        pluginMessage: {
-          type: 'get-dimensions',
-          cellSize: cellSize
-        }
-      }, '*');
+      if (regenTimer) {
+        clearTimeout(regenTimer);
+      }
+      regenTimer = setTimeout(() => {
+        sendGenerateGrid();
+      }, 120);
     }
 
-    document.getElementById('cellSize').addEventListener('input', calculateGrid);
-
-    document.getElementById('colorMinus').onclick = () => {
-      const current = parseInt(document.getElementById('colorDisplay').textContent, 10);
-      if (current > 1) {
-        document.getElementById('colorDisplay').textContent = current - 1;
-        if (currentBrightness !== null) {
-          displayColorSetOptions(currentBrightness, current - 1);
-        }
-      }
-    };
-
-    document.getElementById('colorPlus').onclick = () => {
-      const current = parseInt(document.getElementById('colorDisplay').textContent, 10);
-      if (current < 3) {
-        document.getElementById('colorDisplay').textContent = current + 1;
-        if (currentBrightness !== null) {
-          displayColorSetOptions(currentBrightness, current + 1);
-        }
-      }
-    };
-
-    document.getElementById('generate').onclick = () => {
+    function sendGenerateGrid() {
       const cellSize = parseInt(document.getElementById('cellSize').value, 10);
       const cols = parseInt(document.getElementById('cols').textContent, 10);
       const rows = parseInt(document.getElementById('rows').textContent, 10);
@@ -530,9 +531,57 @@
           opacityDensity: opacityDensity
         }
       }, '*');
+    }
+
+    function calculateGrid() {
+      const cellSize = parseInt(document.getElementById('cellSize').value, 10);
+      
+      if (cellSize < 1 || cellSize > 500) {
+        showMessage('Cell size must be between 1 and 500 pixels', 'error');
+        return;
+      }
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'get-dimensions',
+          cellSize: cellSize
+        }
+      }, '*');
+    }
+
+    document.getElementById('cellSize').addEventListener('input', () => {
+      calculateGrid();
+      saveSettings({ cellSize: parseInt(document.getElementById('cellSize').value, 10) });
+      scheduleRegenerate();
+    });
+
+    document.getElementById('colorMinus').onclick = () => {
+      const current = parseInt(document.getElementById('colorDisplay').textContent, 10);
+      if (current > 1) {
+        document.getElementById('colorDisplay').textContent = current - 1;
+        saveSettings({ colorCount: current - 1, selectedColorSetIdx: 0 });
+        if (currentBrightness !== null) {
+          displayColorSetOptions(currentBrightness, current - 1);
+        }
+        scheduleRegenerate();
+      }
     };
 
-    document.getElementById('refresh').onclick = calculateGrid;
+    document.getElementById('colorPlus').onclick = () => {
+      const current = parseInt(document.getElementById('colorDisplay').textContent, 10);
+      if (current < 3) {
+        document.getElementById('colorDisplay').textContent = current + 1;
+        saveSettings({ colorCount: current + 1, selectedColorSetIdx: 0 });
+        if (currentBrightness !== null) {
+          displayColorSetOptions(currentBrightness, current + 1);
+        }
+        scheduleRegenerate();
+      }
+    };
+
+    document.getElementById('generate').onclick = () => {
+      sendGenerateGrid();
+    };
 
     document.getElementById('cancel').onclick = () => {
       parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
@@ -541,6 +590,8 @@
     // Real-time opacity density slider update
     document.getElementById('opacityDensity').addEventListener('input', (e) => {
       document.getElementById('opacityDensityValue').textContent = e.target.value;
+      saveSettings({ opacityDensity: parseInt(e.target.value, 10) });
+      scheduleRegenerate();
     });
 
     window.onmessage = (event) => {
@@ -559,6 +610,23 @@
     };
 
     // Initial load
+    (function initFromStorage() {
+      const saved = loadSettings();
+      if (saved) {
+        if (Number.isInteger(saved.cellSize)) {
+          document.getElementById('cellSize').value = String(saved.cellSize);
+        }
+        if (Number.isInteger(saved.opacityDensity)) {
+          document.getElementById('opacityDensity').value = String(saved.opacityDensity);
+          document.getElementById('opacityDensityValue').textContent = saved.opacityDensity;
+        }
+        if (Number.isInteger(saved.colorCount)) {
+          const colorCount = Math.min(3, Math.max(1, saved.colorCount));
+          document.getElementById('colorDisplay').textContent = colorCount;
+        }
+      }
+    })();
+
     calculateGrid();
   </script>
 </body>

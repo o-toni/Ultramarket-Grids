@@ -1,40 +1,64 @@
-Below are the steps to get your plugin running. You can also find instructions at:
+# Ultramarket Grids — Plugin Guide
 
-  https://www.figma.com/plugin-docs/plugin-quickstart-guide/
+Generate structured, colorized grids within a selected rectangle, frame, or group. The plugin creates a grid frame aligned to your selection, optionally masked to fit partial cells, and supports density-based visibility with transparent “empty” cells.
 
-This plugin template uses Typescript and NPM, two standard tools in creating JavaScript applications.
+## Quick Start
+1. Select a rectangle, frame, or group on the canvas.
+2. Open the plugin.
+3. Set the cell size and other options in the UI.
+4. Click Generate.
 
-First, download Node.js which comes with NPM. This will allow you to install TypeScript and other
-libraries. You can find the download link here:
+## What It Creates
+- A new frame positioned over your selection.
+- A grid of square cells inside that frame.
+- If your selection dimensions are not divisible by the cell size, the frame clips content so the grid fits cleanly.
+- Empty spaces are filled with 0‑opacity cells so the grid stays complete.
 
-  https://nodejs.org/en/download/
+## Inputs and Behaviors
 
-Next, install TypeScript using the command:
+### Selection
+Supported types:
+- Rectangle
+- Frame
+- Group
 
-  npm install -g typescript
+If nothing valid is selected, the plugin will show an error.
 
-Finally, in the directory of your plugin, get the latest type definitions for the plugin API by running:
+### Cell Size
+Sets the size (in px) of each square cell. The grid dimensions are calculated from the selection size:
+- Columns = selection width ÷ cell size (rounded up)
+- Rows = selection height ÷ cell size (rounded up)
 
-  npm install --save-dev @figma/plugin-typings
+### Opacity Density
+Controls how many cells are visible.
+- 100%: all cells are fully visible.
+- Below 100%: some cells become 0‑opacity while still being created.
 
-If you are familiar with JavaScript, TypeScript will look very familiar. In fact, valid JavaScript code
-is already valid Typescript code.
+### Colors
+If you provide a color list, each visible cell uses a randomly chosen color from that list. If no colors are provided, a neutral light gray is used.
 
-TypeScript adds type annotations to variables. This allows code editors such as Visual Studio Code
-to provide information about the Figma API while you are writing code, as well as help catch bugs
-you previously didn't notice.
+## Output Naming
+The generated frame is named:
 
-For more information, visit https://www.typescriptlang.org/
+Grid (<cellSize>px - <cols>x<rows>)
 
-Using TypeScript requires a compiler to convert TypeScript (code.ts) into JavaScript (code.js)
-for the browser to run.
+Example: Grid (20px - 12x8)
 
-We recommend writing TypeScript code using Visual Studio code:
+## Limits and Safeguards
+- Maximum selection size: 2500 × 2500 px
+- Maximum grid size: 250 × 250 cells
 
-1. Download Visual Studio Code if you haven't already: https://code.visualstudio.com/.
-2. Open this directory in Visual Studio Code.
-3. Compile TypeScript to JavaScript: Run the "Terminal > Run Build Task..." menu item,
-    then select "npm: watch". You will have to do this again every time
-    you reopen Visual Studio Code.
+These limits prevent heavy documents and performance issues.
 
-That's it! Visual Studio Code will regenerate the JavaScript file every time you save.
+## Regenerating
+Generating a new grid removes the previously created grid frame from the last run, keeping the canvas clean.
+
+## Tips
+- Use larger cell sizes for very large shapes.
+- Use opacity density < 100% to create a randomized grid texture while retaining full grid structure.
+- If you need perfect alignment to the selection bounds, choose a cell size that divides the selection dimensions evenly.
+
+## Troubleshooting
+- “Please select a rectangle, frame, or group” → select a valid shape and try again.
+- “Grid is too large” → increase cell size.
+- “Shape is too large” → reduce the selected shape size.
